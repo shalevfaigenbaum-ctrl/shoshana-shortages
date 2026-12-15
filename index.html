@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f5c46">
+<title>Shoshana · Shortages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1f5c46;--g2:#e7f0ec;--bg:#f7f5f0;--ink:#1b1b1b;--mut:#6b6b6b;--red:#d1352b;--amb:#e3a21a;--card:#fff;--line:#e4e0d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans Thai","Rubik",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--g);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;font-weight:700}
+.lang{display:flex;background:rgba(255,255,255,.15);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px}
+.lang button.on{background:#fff;color:var(--g);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px 14px 120px}
+h2{font-size:18px;margin:22px 0 4px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.it{position:relative;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 10px 8px;text-align:start;font:inherit;color:inherit;min-height:64px}
+.it b{display:block;font-size:16px;font-weight:600}
+.it small{display:block;color:var(--mut);font-size:13px}
+.it .tag{position:absolute;top:6px;inset-inline-end:6px;font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:1px 7px;display:none}
+.it.out{border-color:var(--red);background:#fdeceb}.it.out .tag{display:block;background:var(--red)}
+.it.low{border-color:var(--amb);background:#fdf5e3}.it.low .tag{display:block;background:var(--amb)}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--g)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.row input{flex:1}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;background:var(--g);color:#fff;min-height:48px}
+.btn.ghost{background:var(--g2);color:var(--g)}
+.btn.x{background:none;color:var(--mut);padding:8px;min-height:44px;font-size:20px}
+.btn:disabled{opacity:.5}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
+.bar .sum{flex:1;max-width:400px;font-size:14px;color:var(--mut)}
+.bar .btn{flex:0 0 auto;min-width:160px}
+.center{max-width:420px;margin:50px auto;text-align:center}
+.center .big{font-size:60px}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 10px;margin:0 6px 6px 0;font-size:14px}
+.custom .row select{font:inherit;font-size:15px;padding:11px;border:2px solid var(--line);border-radius:10px;background:#fff}
+/* owner */
+body.he{direction:rtl;font-family:"Rubik","Noto Sans Thai",system-ui,sans-serif}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;white-space:nowrap}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.rep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rep.done{opacity:.55}
+.rep h3{margin:0 0 6px;font-size:16px;display:flex;gap:8px;align-items:center}
+.rep h3 span{flex:1}
+.rep ul{margin:4px 0 8px;padding-inline-start:20px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.lbl{font-size:13px;color:var(--mut);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+td input{padding:8px;font-size:15px;border-width:1px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ok{color:var(--g);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"><main><p style="text-align:center;margin-top:60px">…</p></main></div>
+<script>
+{
+const API = "https://nidawpodmavssmrlqzjg.supabase.co/functions/v1/api";
+const T = {
+  th:{title:"แจ้งของหมด / งานเตรียม",pin:"ใส่รหัสร้าน",enter:"เข้า",wrong:"รหัสไม่ถูกต้อง",name:"ชื่อของคุณ",
+      prod:"สินค้า / วัตถุดิบ",prep:"ของที่ต้องเตรียม",hint:"แตะ 1 ครั้ง = หมด · 2 ครั้ง = ใกล้หมด · 3 ครั้ง = ยกเลิก",
+      out:"หมด",low:"ใกล้หมด",other:"รายการอื่นที่ไม่มีในลิสต์",otherPh:"พิมพ์ชื่อรายการ",add:"+ เพิ่ม",
+      tom:"งานพรุ่งนี้เช้า",tomPh:"เช่น เตรียมฮัมมัส 2 ถัง",note:"หมายเหตุ",notePh:"อื่นๆ ที่เจ้าของควรรู้",
+      send:"ส่งรายงาน",sending:"กำลังส่ง…",sent:"ส่งแล้ว ขอบคุณ!",sentSub:"เจ้าของได้รับแจ้งแล้ว",again:"รายงานใหม่",
+      empty:"ยังไม่ได้เลือกอะไร",fail:"ส่งไม่สำเร็จ ลองอีกครั้ง",needName:"กรุณาใส่ชื่อ",sel:n=>`เลือกแล้ว ${n} รายการ`,
+      kProd:"สินค้า",kPrep:"เตรียม",cats:{veg:"ผัก",kitchen:"ของในครัว",pack:"อุปกรณ์ / บรรจุภัณฑ์"},net:"ไม่มีอินเทอร์เน็ต ลองอีกครั้ง"},
+  en:{title:"Shortages & prep",pin:"Enter shop code",enter:"Enter",wrong:"Wrong code",name:"Your name",
+      prod:"Products / stock",prep:"Preps",hint:"Tap once = out · twice = running low · 3 times = clear",
+      out:"Out",low:"Low",other:"Other item not on the list",otherPh:"Type item name",add:"+ Add",
+      tom:"Tomorrow morning to-do",tomPh:"e.g. make 2 buckets of hummus",note:"Note",notePh:"Anything else the owner should know",
+      send:"Send report",sending:"Sending…",sent:"Sent. Thank you!",sentSub:"The owner has been notified",again:"New report",
+      empty:"Nothing selected yet",fail:"Could not send, try again",needName:"Please enter your name",sel:n=>`${n} selected`,
+      kProd:"Product",kPrep:"Prep",cats:{veg:"Vegetables",kitchen:"Kitchen items",pack:"Equipment / packaging"},net:"No internet, try again"}
+};
+const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = document.getElementById("app");
+async function call(body){
+  const r = await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d = await r.json().catch(()=>({error:"net"}));
+  if(!r.ok) throw Object.assign(new Error(d.error||"err"),{code:d.error});
+  return d;
+}
+const params = new URLSearchParams(location.search);
+
+/* ================= STAFF ================= */
+let lang = ls.get("lang") || "th";
+let items = [];
+let draft = JSON.parse(ls.get("draft")||"null") || {sel:{},custom:[],tom:[""],note:""};
+const saveDraft = () => ls.set("draft",JSON.stringify(draft));
+const t = () => T[lang];
+
+function header(){
+  return `<header><h1>${esc(t().title)}</h1><div class="lang">
+  <button data-l="th" class="${lang=="th"?"on":""}">ไทย</button><button data-l="en" class="${lang=="en"?"on":""}">EN</button></div></header>`;
+}
+function bindLang(re){
+  app.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;ls.set("lang",lang);document.documentElement.lang=lang;re()});
+}
+function pinScreen(msg=""){
+  app.innerHTML = header()+`<main><div class="center"><div class="big">🔑</div><h2>${esc(t().pin)}</h2>
+  <input id="pin" inputmode="numeric" autocomplete="off" style="text-align:center;font-size:24px;letter-spacing:6px">
+  <p class="err">${esc(msg)}</p><button class="btn" id="go" style="width:100%">${esc(t().enter)}</button></div></main>`;
+  bindLang(()=>pinScreen(msg));
+  const go = async()=>{
+    const p = app.querySelector("#pin").value.trim();
+    try{ await call({action:"check_pin",pin:p}); ls.set("pin",p); start(); }
+    catch(e){ pinScreen(e.code=="pin"?t().wrong:t().net) }
+  };
+  app.querySelector("#go").onclick=go;
+  app.querySelector("#pin").onkeydown=e=>{if(e.key=="Enter")go()};
+}
+async function start(){
+  const pin = ls.get("pin");
+  if(!pin) return pinScreen();
+  try{ items = (await call({action:"catalog",pin})).items; }
+  catch(e){ if(e.code=="pin"){ls.del("pin");return pinScreen(t().wrong)} app.innerHTML=header()+`<main><p class="err">${esc(t().net)}</p><button class="btn" onclick="location.reload()">↻</button></main>`; return;}
+  form();
+}
+function nm(i){ return lang=="th" ? [i.name_th||i.name_en, i.name_en] : [i.name_en, i.name_th]; }
+function tile(i){
+  const s = draft.sel[i.id]||""; const [a,b] = nm(i);
+  return `<button class="it ${s}" data-id="${i.id}"><span class="tag">${s?esc(t()[s]):""}</span><b>${esc(a)}</b>${b&&b!==a?`<small>${esc(b)}</small>`:""}</button>`;
+}
+function count(){ return Object.keys(draft.sel).length + draft.custom.filter(c=>c.text).length; }
+function form(){
+  const prods = items.filter(i=>i.kind=="product"), preps = items.filter(i=>i.kind=="prep");
+  app.innerHTML = header()+`<main>
+  <label class="lbl">${esc(t().name)}</label><input id="name" value="${esc(ls.get("name")||"")}" autocomplete="name">
+  <h2>${esc(t().prep)}</h2><p class="hint">${esc(t().hint)}</p><div class="grid">${preps.map(tile).join("")}</div>
+  ${["veg","kitchen","pack"].map(c=>{const a=prods.filter(i=>(i.cat||"kitchen")==c);return a.length?`<h2>${esc(t().cats[c])}</h2><p class="hint">${esc(t().hint)}</p><div class="grid">${a.map(tile).join("")}</div>`:""}).join("")}
+  <h2>${esc(t().other)}</h2><div class="custom" id="custom"></div>
+  <h2>${esc(t().tom)}</h2><div id="tom"></div>
+  <h2>${esc(t().note)}</h2><textarea id="note" rows="3" placeholder="${esc(t().notePh)}">${esc(draft.note)}</textarea>
+  <p class="err" id="err"></p></main>
+  <div class="bar"><span class="sum" id="sum"></span><button class="btn" id="send">${esc(t().send)}</button></div>`;
+  bindLang(form);
+  app.querySelectorAll(".it").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id, s=draft.sel[id];
+    const n = !s?"out":s=="out"?"low":"";
+    if(n) draft.sel[id]=n; else delete draft.sel[id];
+    b.className="it "+n; b.querySelector(".tag").textContent=n?t()[n]:"";
+    saveDraft(); sum();
+  });
+  app.querySelector("#name").oninput=e=>ls.set("name",e.target.value);
+  app.querySelector("#note").oninput=e=>{draft.note=e.target.value;saveDraft()};
+  renderCustom(); renderTom(); sum();
+  app.querySelector("#send").onclick=send;
+}
+function sum(){ const n=count(); app.querySelector("#sum").textContent = n?t().sel(n):""; }
+function renderCustom(){
+  const el=app.querySelector("#custom");
+  if(!draft.custom.length) draft.custom=[{text:"",kind:"product",status:"out"}];
+  el.innerHTML = draft.custom.map((c,k)=>`<div class="row">
+    <input data-k="${k}" class="ct" value="${esc(c.text)}" placeholder="${esc(t().otherPh)}">
+    <select data-k="${k}" class="cs"><option value="out" ${c.status=="out"?"selected":""}>${esc(t().out)}</option><option value="low" ${c.status=="low"?"selected":""}>${esc(t().low)}</option></select>
+    <select data-k="${k}" class="ck"><option value="product" ${c.kind=="product"?"selected":""}>${esc(t().kProd)}</option><option value="prep" ${c.kind=="prep"?"selected":""}>${esc(t().kPrep)}</option></select>
+  </div>`).join("")+`<button class="btn ghost" id="addc">${esc(t().add)}</button>`;
+  el.querySelectorAll(".ct").forEach(i=>i.oninput=()=>{draft.custom[i.dataset.k].text=i.value;saveDraft();sum()});
+  el.querySelectorAll(".cs").forEach(i=>i.onchange=()=>{draft.custom[i.dataset.k].status=i.value;saveDraft()});
+  el.querySelectorAll(".ck").forEach(i=>i.onchange=()=>{draft.custom[i.dataset.k].kind=i.value;saveDraft()});
+  el.querySelector("#addc").onclick=()=>{draft.custom.push({text:"",kind:"product",status:"out"});saveDraft();renderCustom();el.querySelectorAll(".ct")[draft.custom.length-1].focus()};
+}
+function renderTom(){
+  const el=app.querySelector("#tom");
+  if(!draft.tom.length) draft.tom=[""];
+  el.innerHTML = draft.tom.map((v,k)=>`<div class="row"><input data-k="${k}" value="${esc(v)}" placeholder="${esc(t().tomPh)}">${draft.tom.length>1?`<button class="btn x" data-x="${k}">✕</button>`:""}</div>`).join("")+`<button class="btn ghost" id="addt">${esc(t().add)}</button>`;
+  el.querySelectorAll("input").forEach(i=>i.oninput=()=>{draft.tom[i.dataset.k]=i.value;saveDraft()});
+  el.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{draft.tom.splice(b.dataset.x,1);saveDraft();renderTom()});
+  el.querySelector("#addt").onclick=()=>{draft.tom.push("");saveDraft();renderTom();el.querySelectorAll("input")[draft.tom.length-1].focus()};
+}
+async function send(){
+  const err=app.querySelector("#err"), btn=app.querySelector("#send");
+  const name=app.querySelector("#name").value.trim();
+  if(!name){err.textContent=t().needName;app.querySelector("#name").focus();return}
+  const lines=[...Object.entries(draft.sel).map(([id,status])=>({id:+id,status})),
+    ...draft.custom.filter(c=>c.text.trim()).map(c=>({text:c.text,kind:c.kind,status:c.status}))];
+  const tom=draft.tom.map(s=>s.trim()).filter(Boolean);
+  if(!lines.length&&!tom.length&&!draft.note.trim()){err.textContent=t().empty;return}
+  btn.disabled=true;btn.textContent=t().sending;err.textContent="";
+  try{
+    await call({action:"submit",pin:ls.get("pin"),name,lang,lines,tomorrow:tom,note:draft.note});
+    draft={sel:{},custom:[],tom:[""],note:""};saveDraft();
+    app.innerHTML=header()+`<main><div class="center"><div class="big">✅</div><h2>${esc(t().sent)}</h2><p class="hint">${esc(t().sentSub)}</p><button class="btn" id="again" style="width:100%">${esc(t().again)}</button></div></main>`;
+    bindLang(form); app.querySelector("#again").onclick=form; scrollTo(0,0);
+  }catch(e){ btn.disabled=false;btn.textContent=t().send; err.textContent=e.code=="pin"?t().wrong:t().fail; }
+}
+
+/* ================= OWNER (Hebrew) ================= */
+let key = params.get("owner") || ls.get("okey");
+let otab = "open", oreports=[], oitems=[], oset={};
+function fmt(iso){return new Date(iso).toLocaleString("he-IL",{timeZone:"Asia/Bangkok",weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+const lname = l => l.he||l.en||l.th;
+async function owner(){
+  document.body.classList.add("he"); document.documentElement.lang="he"; document.documentElement.dir="rtl";
+  try{ await call({action:"settings",key}).then(s=>oset=s); ls.set("okey",key); if(params.get("owner")) history.replaceState(null,"",location.pathname+"?admin"); }
+  catch(e){ app.innerHTML=`<header><h1>שושנה · ניהול</h1></header><main><div class="center"><h2>קישור ניהול לא תקין</h2></div></main>`; return; }
+  orender();
+}
+async function oload(){
+  if(otab=="open"||otab=="all") oreports=(await call({action:"reports",key})).reports;
+  if(otab=="items") oitems=(await call({action:"items",key})).items;
+  if(otab=="set") oset=await call({action:"settings",key});
+}
+async function orender(){
+  app.innerHTML=`<header><h1>שושנה · חוסרים והכנות</h1><button class="btn ghost" id="rf" style="min-height:36px;padding:6px 12px">רענון</button></header><main>
+  <div class="tabs">${[["open","פתוח עכשיו"],["all","כל הדיווחים"],["items","רשימת פריטים"],["set","הגדרות"]].map(([k,v])=>`<button data-t="${k}" class="${otab==k?"on":""}">${v}</button>`).join("")}</div>
+  <div id="body">טוען…</div></main>`;
+  app.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{otab=b.dataset.t;orender()});
+  app.querySelector("#rf").onclick=orender;
+  try{ await oload(); }catch(e){ app.querySelector("#body").textContent="שגיאה בטעינה"; return; }
+  ({open:oOpen,all:oAll,items:oItems,set:oSet})[otab]();
+}
+function repCard(r){
+  const sec=(arr,title,color)=>arr.length?`<div class="lbl"><span class="dot" style="background:${color}"></span>${title}</div><ul>${arr.map(l=>`<li>${esc(lname(l))}${l.qty?` (${esc(l.qty)})`:""}${l.id?"":" <small>(לא מהרשימה)</small>"}</li>`).join("")}</ul>`:"";
+  return `<div class="rep ${r.handled?"done":""}"><h3><span>${esc(r.staff_name||"עובד")} · ${fmt(r.created_at)}</span>
+  <button class="btn ${r.handled?"ghost":""}" data-h="${r.id}" data-v="${r.handled?0:1}" style="min-height:38px;padding:6px 12px;font-size:14px">${r.handled?"החזר לפתוח":"טופל ✓"}</button></h3>
+  ${sec(r.lines.filter(l=>l.status=="out"),"נגמר","var(--red)")}${sec(r.lines.filter(l=>l.status=="low"),"עומד להיגמר","var(--amb)")}
+  ${r.tomorrow.length?`<div class="lbl">☀️ מחר בבוקר</div><ul>${r.tomorrow.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+  ${r.note?`<div class="lbl">📝 הערה</div><p style="margin:2px 0">${esc(r.note)}</p>`:""}</div>`;
+}
+function bindHandled(){
+  app.querySelectorAll("[data-h]").forEach(b=>b.onclick=async()=>{b.disabled=true;await call({action:"handled",key,id:+b.dataset.h,value:b.dataset.v=="1"});orender()});
+}
+function oOpen(){
+  const open=oreports.filter(r=>!r.handled);
+  const agg={};
+  open.forEach(r=>r.lines.forEach(l=>{const k=(l.id??"x")+lname(l);const a=agg[k]||(agg[k]={...l});if(l.status=="out")a.status="out"}));
+  const all=Object.values(agg);
+  const tom=open.flatMap(r=>r.tomorrow);
+  const body=app.querySelector("#body");
+  if(!open.length){body.innerHTML=`<div class="box">אין דיווחים פתוחים 🎉</div>`;return}
+  const list=(arr,kind)=>arr.filter(l=>l.kind==kind).map(l=>`<span class="chip"><span class="dot" style="background:${l.status=="out"?"var(--red)":"var(--amb)"}"></span>${esc(lname(l))}</span>`).join("")||`<span class="hint">אין</span>`;
+  body.innerHTML=`<div class="box"><b>הכנות</b><div style="margin-top:8px">${list(all,"prep")}</div></div>
+  <div class="box"><b>מוצרים</b><div style="margin-top:8px">${list(all,"product")}</div></div>
+  ${tom.length?`<div class="box"><b>☀️ מחר בבוקר</b><ul>${tom.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+  <h2>הדיווחים הפתוחים (${open.length})</h2>${open.map(repCard).join("")}
+  <button class="btn ghost" id="allh" style="width:100%">סמן הכול כטופל</button>`;
+  bindHandled();
+  body.querySelector("#allh").onclick=async()=>{for(const r of open) await call({action:"handled",key,id:r.id,value:true});orender()};
+}
+function oAll(){
+  app.querySelector("#body").innerHTML=oreports.length?oreports.map(repCard).join(""):`<div class="box">עוד אין דיווחים</div>`;
+  bindHandled();
+}
+function oItems(){
+  const row=i=>`<tr data-id="${i.id||""}"><td><select class="k">${[["prep","הכנה"],["veg","ירקות"],["kitchen","מטבח"],["pack","אריזה"]].map(([v,l])=>`<option value="${v}" ${(i.kind=="prep"?"prep":(i.cat||"kitchen"))==v?"selected":""}>${l}</option>`).join("")}</select></td>
+  <td><input class="he" value="${esc(i.name_he||"")}" placeholder="עברית"></td><td><input class="en" value="${esc(i.name_en||"")}" placeholder="English" dir="ltr"></td><td><input class="th" value="${esc(i.name_th||"")}" placeholder="ไทย" dir="ltr"></td>
+  <td style="white-space:nowrap"><button class="btn" data-s style="min-height:36px;padding:6px 10px">שמור</button>${i.id?` <button class="btn x" data-d>🗑</button>`:""}</td></tr>`;
+  const body=app.querySelector("#body");
+  body.innerHTML=`<p class="hint">העובדים רואים תאית או אנגלית, ואתה רואה עברית בהתראות.</p><div class="scroll" style="overflow-x:auto"><table><thead><tr><th>סוג</th><th>עברית</th><th>English</th><th>ไทย</th><th></th></tr></thead><tbody>
+  ${row({kind:"prep"})}${oitems.map(row).join("")}</tbody></table></div>`;
+  body.querySelectorAll("tr[data-id]").forEach(tr=>{
+    const g=c=>tr.querySelector("."+c).value;
+    const s=tr.querySelector("[data-s]"); s.onclick=async()=>{s.disabled=true;try{await call({action:"save_item",key,id:tr.dataset.id?+tr.dataset.id:null,kind:g("k")=="prep"?"prep":"product",cat:g("k"),name_he:g("he"),name_en:g("en"),name_th:g("th"),sort:0});orender()}catch(e){s.disabled=false;s.textContent="שגיאה"}};
+    const d=tr.querySelector("[data-d]"); if(d) d.onclick=async()=>{await call({action:"delete_item",key,id:+tr.dataset.id});orender()};
+  });
+}
+function oSet(){
+  const staffLink=location.origin+location.pathname;
+  const body=app.querySelector("#body");
+  body.innerHTML=`<div class="box"><b>קישור לעובדים</b><p dir="ltr" style="word-break:break-all">${esc(staffLink)}</p><button class="btn ghost" id="cp">העתק</button></div>
+  <div class="box"><b>קוד לעובדים</b><div class="row" style="margin-top:8px"><input id="pin" value="${esc(oset.staff_pin)}" inputmode="numeric"><button class="btn" id="sp">שמור</button></div><p class="hint">עובד מקליד את הקוד פעם אחת בטלפון.</p></div>
+  <div class="box"><b>התראות "Telegram"</b><p>${oset.telegram?(oset.telegram_linked?'<span class="ok">מחובר ✓</span>':"הבוט מוגדר. שלח לבוט /start ואז לחץ חבר."):"עוד לא הוגדר טוקן לבוט."}</p>
+  <button class="btn" id="tl" ${oset.telegram?"":"disabled"}>חבר את הטלגרם שלי</button> <button class="btn ghost" id="tt" ${oset.telegram_linked?"":"disabled"}>שלח התראת בדיקה</button><p class="err" id="tm"></p></div>`;
+  body.querySelector("#cp").onclick=()=>navigator.clipboard?.writeText(staffLink).then(()=>body.querySelector("#cp").textContent="הועתק ✓");
+  body.querySelector("#sp").onclick=async()=>{try{await call({action:"set_pin",key,pin:body.querySelector("#pin").value.trim()});body.querySelector("#sp").textContent="נשמר ✓"}catch(e){body.querySelector("#sp").textContent="4-8 ספרות"}};
+  body.querySelector("#tl").onclick=async()=>{const m=body.querySelector("#tm");try{await call({action:"tg_link",key});orender()}catch(e){m.textContent=e.code=="no_start"?"שלח קודם /start לבוט בטלגרם, ואז נסה שוב.":"שגיאה בחיבור לטלגרם"}};
+  body.querySelector("#tt").onclick=async()=>{const r=await call({action:"tg_test",key});body.querySelector("#tm").textContent=r.result=="telegram"?"נשלח ✓":"לא נשלח"};
+}
+
+if(key && (params.has("owner")||params.has("admin"))) owner(); else { document.documentElement.lang=lang; start(); }
+}
+</script>
+</body>
+</html>
