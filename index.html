@@ -59,6 +59,7 @@ td,th{padding:8px;border-bottom:1px solid var(--line);text-align:start}
 td input{padding:8px;font-size:15px;border-width:1px}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .ok{color:var(--g);font-weight:700}
+a.nav{color:#fff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.15);border-radius:999px;padding:6px 12px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -73,14 +74,14 @@ const T = {
       tom:"งานพรุ่งนี้เช้า",tomPh:"เช่น เตรียมฮัมมัส 2 ถัง",note:"หมายเหตุ",notePh:"อื่นๆ ที่เจ้าของควรรู้",
       send:"ส่งรายงาน",sending:"กำลังส่ง…",sent:"ส่งแล้ว ขอบคุณ!",sentSub:"เจ้าของได้รับแจ้งแล้ว",again:"รายงานใหม่",
       empty:"ยังไม่ได้เลือกอะไร",fail:"ส่งไม่สำเร็จ ลองอีกครั้ง",needName:"กรุณาใส่ชื่อ",sel:n=>`เลือกแล้ว ${n} รายการ`,
-      kProd:"สินค้า",kPrep:"เตรียม",cats:{veg:"ผัก",kitchen:"ของในครัว",pack:"อุปกรณ์ / บรรจุภัณฑ์"},net:"ไม่มีอินเทอร์เน็ต ลองอีกครั้ง"},
+      kProd:"สินค้า",kPrep:"เตรียม",recipes:"📖 สูตร",cats:{veg:"ผัก",kitchen:"ของในครัว",pack:"อุปกรณ์ / บรรจุภัณฑ์"},net:"ไม่มีอินเทอร์เน็ต ลองอีกครั้ง"},
   en:{title:"Shortages & prep",pin:"Enter shop code",enter:"Enter",wrong:"Wrong code",name:"Your name",
       prod:"Products / stock",prep:"Preps",hint:"Tap once = out · twice = running low · 3 times = clear",
       out:"Out",low:"Low",other:"Other item not on the list",otherPh:"Type item name",add:"+ Add",
       tom:"Tomorrow morning to-do",tomPh:"e.g. make 2 buckets of hummus",note:"Note",notePh:"Anything else the owner should know",
       send:"Send report",sending:"Sending…",sent:"Sent. Thank you!",sentSub:"The owner has been notified",again:"New report",
       empty:"Nothing selected yet",fail:"Could not send, try again",needName:"Please enter your name",sel:n=>`${n} selected`,
-      kProd:"Product",kPrep:"Prep",cats:{veg:"Vegetables",kitchen:"Kitchen items",pack:"Equipment / packaging"},net:"No internet, try again"}
+      kProd:"Product",kPrep:"Prep",recipes:"📖 Recipes",cats:{veg:"Vegetables",kitchen:"Kitchen items",pack:"Equipment / packaging"},net:"No internet, try again"}
 };
 const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -101,7 +102,7 @@ const saveDraft = () => ls.set("draft",JSON.stringify(draft));
 const t = () => T[lang];
 
 function header(){
-  return `<header><h1>${esc(t().title)}</h1><div class="lang">
+  return `<header><h1>${esc(t().title)}</h1><a class="nav" href="recipes.html">${esc(t().recipes)}</a><div class="lang">
   <button data-l="th" class="${lang=="th"?"on":""}">ไทย</button><button data-l="en" class="${lang=="en"?"on":""}">EN</button></div></header>`;
 }
 function bindLang(re){
@@ -270,6 +271,7 @@ function oSet(){
   const staffLink=location.origin+location.pathname;
   const body=app.querySelector("#body");
   body.innerHTML=`<div class="box"><b>קישור לעובדים</b><p dir="ltr" style="word-break:break-all">${esc(staffLink)}</p><button class="btn ghost" id="cp">העתק</button></div>
+  <div class="box"><b>דף המתכונים לעובדים</b><p dir="ltr" style="word-break:break-all">${esc(staffLink.replace(/[^/]*$/,"")+"recipes.html")}</p><p class="hint">אותו קוד עובדים. יש גם כפתור אליו בטופס.</p></div>
   <div class="box"><b>קוד לעובדים</b><div class="row" style="margin-top:8px"><input id="pin" value="${esc(oset.staff_pin)}" inputmode="numeric"><button class="btn" id="sp">שמור</button></div><p class="hint">עובד מקליד את הקוד פעם אחת בטלפון.</p></div>
   <div class="box"><b>התראות "Telegram"</b><p>${oset.telegram?(oset.telegram_linked?'<span class="ok">מחובר ✓</span>':"הבוט מוגדר. שלח לבוט /start ואז לחץ חבר."):"עוד לא הוגדר טוקן לבוט."}</p>
   <button class="btn" id="tl" ${oset.telegram?"":"disabled"}>חבר את הטלגרם שלי</button> <button class="btn ghost" id="tt" ${oset.telegram_linked?"":"disabled"}>שלח התראת בדיקה</button><p class="err" id="tm"></p></div>`;

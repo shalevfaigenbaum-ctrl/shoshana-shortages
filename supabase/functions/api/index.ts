@@ -57,12 +57,16 @@ Deno.serve(async (req) => {
   const action = str(b.action, 30);
 
   // ---------- staff ----------
-  if (["check_pin", "catalog", "submit"].includes(action)) {
+  if (["check_pin", "catalog", "submit", "recipes"].includes(action)) {
     if (str(b.pin, 20) !== (await setting("staff_pin"))) return json({ error: "pin" }, 401);
     if (action === "check_pin") return json({ ok: true });
     if (action === "catalog") {
       const { data } = await db.from("items").select("id,kind,cat,name_en,name_th,name_he").eq("active", true).order("kind").order("sort").order("id");
       return json({ items: data ?? [] });
+    }
+    if (action === "recipes") {
+      const { data } = await db.from("recipes").select("id,title_en,title_th,title_he,ingredients,steps").eq("active", true).order("sort").order("id");
+      return json({ recipes: data ?? [] });
     }
     // submit
     const ids = Array.isArray(b.lines) ? b.lines.slice(0, 200) : [];

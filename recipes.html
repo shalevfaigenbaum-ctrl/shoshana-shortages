@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f5c46">
+<title>Shoshana · Recipes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1f5c46;--g2:#e7f0ec;--bg:#f7f5f0;--ink:#1b1b1b;--mut:#6b6b6b;--red:#d1352b;--amb:#e3a21a;--card:#fff;--line:#e4e0d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans Thai","Rubik",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{background:var(--g);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;font-weight:700}
+.lang{display:flex;background:rgba(255,255,255,.15);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px}
+.lang button.on{background:#fff;color:var(--g);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px 14px 120px}
+h2{font-size:18px;margin:22px 0 4px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.it{position:relative;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 10px 8px;text-align:start;font:inherit;color:inherit;min-height:64px}
+.it b{display:block;font-size:16px;font-weight:600}
+.it small{display:block;color:var(--mut);font-size:13px}
+.it .tag{position:absolute;top:6px;inset-inline-end:6px;font-size:12px;font-weight:700;color:#fff;border-radius:6px;padding:1px 7px;display:none}
+.it.out{border-color:var(--red);background:#fdeceb}.it.out .tag{display:block;background:var(--red)}
+.it.low{border-color:var(--amb);background:#fdf5e3}.it.low .tag{display:block;background:var(--amb)}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:inherit}
+input:focus,textarea:focus{outline:none;border-color:var(--g)}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.row input{flex:1}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;background:var(--g);color:#fff;min-height:48px}
+.btn.ghost{background:var(--g2);color:var(--g)}
+.btn.x{background:none;color:var(--mut);padding:8px;min-height:44px;font-size:20px}
+.btn:disabled{opacity:.5}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
+.bar .sum{flex:1;max-width:400px;font-size:14px;color:var(--mut)}
+.bar .btn{flex:0 0 auto;min-width:160px}
+.center{max-width:420px;margin:50px auto;text-align:center}
+.center .big{font-size:60px}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 10px;margin:0 6px 6px 0;font-size:14px}
+.custom .row select{font:inherit;font-size:15px;padding:11px;border:2px solid var(--line);border-radius:10px;background:#fff}
+/* owner */
+body.he{direction:rtl;font-family:"Rubik","Noto Sans Thai",system-ui,sans-serif}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;white-space:nowrap}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.rep{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rep.done{opacity:.55}
+.rep h3{margin:0 0 6px;font-size:16px;display:flex;gap:8px;align-items:center}
+.rep h3 span{flex:1}
+.rep ul{margin:4px 0 8px;padding-inline-start:20px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.lbl{font-size:13px;color:var(--mut);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:start}
+td input{padding:8px;font-size:15px;border-width:1px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ok{color:var(--g);font-weight:700}
+
+a.nav{color:#fff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.15);border-radius:999px;padding:6px 12px;white-space:nowrap}
+details.rc{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details.rc summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:10px}
+details.rc summary::-webkit-details-marker{display:none}
+details.rc summary b{flex:1;font-size:17px}
+details.rc summary small{color:var(--mut);font-size:13px}
+details.rc summary:after{content:"▾";color:var(--mut);font-size:18px}
+details.rc[open] summary:after{content:"▴"}
+details.rc .bd{padding:0 16px 14px;border-top:1px solid var(--line)}
+details.rc h3{font-size:15px;color:var(--g);margin:14px 0 6px}
+details.rc ul,details.rc ol{margin:0;padding-inline-start:22px}
+details.rc li{margin-bottom:6px}
+details.rc li small{display:block;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"><main><p style="text-align:center;margin-top:60px">…</p></main></div>
+<script>
+{
+const API = "https://nidawpodmavssmrlqzjg.supabase.co/functions/v1/api";
+const T = {
+  th:{title:"สูตรอาหาร",back:"← แจ้งของหมด",pin:"ใส่รหัสร้าน",enter:"เข้า",wrong:"รหัสไม่ถูกต้อง",ing:"ส่วนผสม",steps:"วิธีทำ",net:"ไม่มีอินเทอร์เน็ต ลองอีกครั้ง",none:"ยังไม่มีสูตร"},
+  en:{title:"Recipes",back:"← Shortages",pin:"Enter shop code",enter:"Enter",wrong:"Wrong code",ing:"Ingredients",steps:"Method",net:"No internet, try again",none:"No recipes yet"}
+};
+const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = document.getElementById("app");
+async function call(body){
+  const r = await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d = await r.json().catch(()=>({error:"net"}));
+  if(!r.ok) throw Object.assign(new Error(d.error||"err"),{code:d.error});
+  return d;
+}
+let lang = ls.get("lang") || "th";
+let recipes = null;
+const open = new Set();
+const t = () => T[lang];
+function header(){
+  return `<header><a class="nav" href="./">${esc(t().back)}</a><h1>${esc(t().title)}</h1><div class="lang">
+  <button data-l="th" class="${lang=="th"?"on":""}">ไทย</button><button data-l="en" class="${lang=="en"?"on":""}">EN</button></div></header>`;
+}
+function bindLang(re){
+  app.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.l;ls.set("lang",lang);document.documentElement.lang=lang;re()});
+}
+function pinScreen(msg=""){
+  app.innerHTML = header()+`<main><div class="center"><div class="big">🔑</div><h2>${esc(t().pin)}</h2>
+  <input id="pin" inputmode="numeric" autocomplete="off" style="text-align:center;font-size:24px;letter-spacing:6px">
+  <p class="err">${esc(msg)}</p><button class="btn" id="go" style="width:100%">${esc(t().enter)}</button></div></main>`;
+  bindLang(()=>pinScreen(msg));
+  const go = async()=>{
+    const p = app.querySelector("#pin").value.trim();
+    try{ await call({action:"check_pin",pin:p}); ls.set("pin",p); start(); }
+    catch(e){ pinScreen(e.code=="pin"?t().wrong:t().net) }
+  };
+  app.querySelector("#go").onclick=go;
+  app.querySelector("#pin").onkeydown=e=>{if(e.key=="Enter")go()};
+}
+async function start(){
+  const pin = ls.get("pin");
+  if(!pin) return pinScreen();
+  try{ recipes = (await call({action:"recipes",pin})).recipes; }
+  catch(e){ if(e.code=="pin"){ls.del("pin");return pinScreen(t().wrong)} app.innerHTML=header()+`<main><p class="err">${esc(t().net)}</p><button class="btn" onclick="location.reload()">↻</button></main>`; bindLang(start); return;}
+  render();
+}
+const line = l => { const a = lang=="th" ? (l.th||l.en) : (l.en||l.th); const b = lang=="th" ? l.en : l.th; return `<li>${esc(a)}${b&&b!==a?`<small>${esc(b)}</small>`:""}</li>`; };
+function render(){
+  const ti = r => lang=="th" ? [r.title_th||r.title_en, r.title_en] : [r.title_en, r.title_th];
+  app.innerHTML = header()+`<main>${recipes.length?recipes.map(r=>{const [a,b]=ti(r);return `<details class="rc" data-id="${r.id}" ${open.has(String(r.id))?"open":""}><summary><b>${esc(a)}</b>${b&&b!==a?`<small>${esc(b)}</small>`:""}</summary><div class="bd">
+  ${r.ingredients.length?`<h3>${esc(t().ing)}</h3><ul>${r.ingredients.map(line).join("")}</ul>`:""}
+  ${r.steps.length?`<h3>${esc(t().steps)}</h3><ol>${r.steps.map(line).join("")}</ol>`:""}</div></details>`}).join(""):`<p class="hint">${esc(t().none)}</p>`}</main>`;
+  bindLang(render);
+  app.querySelectorAll("details.rc").forEach(d=>d.ontoggle=()=>{d.open?open.add(d.dataset.id):open.delete(d.dataset.id)});
+}
+document.documentElement.lang=lang; start();
+}
+</script>
+</body>
+</html>
