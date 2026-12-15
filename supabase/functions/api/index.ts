@@ -134,7 +134,11 @@ Deno.serve(async (req) => {
       if (!d.ok) return json({ error: "telegram", detail: d.description ?? "" }, 400);
       const msgs = (d.result ?? []).map((u: any) => u.message).filter((m: any) => m && m.chat && m.chat.type === "private");
       const m = msgs[msgs.length - 1];
-      if (!m) return json({ error: "no_start" }, 400);
+      if (!m) {
+        const me = await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json();
+        const wh = await (await fetch(`https://api.telegram.org/bot${token}/getWebhookInfo`)).json();
+        return json({ error: "no_start", bot: me?.result?.username ?? "", updates: (d.result ?? []).length, webhook: wh?.result?.url ? "set" : "none" }, 400);
+      }
       await setSetting("telegram_chat_id", String(m.chat.id));
       await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
         method: "POST", headers: { "Content-Type": "application/json" },
