@@ -61,8 +61,9 @@ Deno.serve(async (req) => {
     if (str(b.pin, 20) !== (await setting("staff_pin"))) return json({ error: "pin" }, 401);
     if (action === "check_pin") return json({ ok: true });
     if (action === "catalog") {
-      const { data } = await db.from("items").select("id,kind,cat,name_en,name_th,name_he").eq("active", true).order("kind").order("sort").order("id");
-      return json({ items: data ?? [] });
+      const { data } = await db.from("items").select("id,kind,cat,name_en,name_th,name_he,supplier_id").eq("active", true).order("kind").order("sort").order("id");
+      const { data: sup } = await db.from("suppliers").select("id,name_en,name_th,name_he").eq("active", true).order("sort").order("id");
+      return json({ items: data ?? [], suppliers: sup ?? [] });
     }
     if (action === "recipes") {
       const { data } = await db.from("recipes").select("id,title_en,title_th,title_he,ingredients,steps").eq("active", true).order("sort").order("id");
@@ -107,10 +108,11 @@ Deno.serve(async (req) => {
     }
     case "items": {
       const { data } = await db.from("items").select("*").eq("active", true).order("kind").order("sort").order("id");
-      return json({ items: data ?? [] });
+      const { data: sup } = await db.from("suppliers").select("*").eq("active", true).order("sort").order("id");
+      return json({ items: data ?? [], suppliers: sup ?? [] });
     }
     case "save_item": {
-      const row = { kind: b.kind === "prep" ? "prep" : "product", cat: b.kind === "prep" ? "" : (["veg","kitchen","pack"].includes(b.cat) ? b.cat : "kitchen"), name_en: str(b.name_en, 80), name_th: str(b.name_th, 80), name_he: str(b.name_he, 80), sort: Number(b.sort) || 999 };
+      const row = { kind: b.kind === "prep" ? "prep" : "product", cat: b.kind === "prep" ? "" : (["veg","kitchen","pack","drinks"].includes(b.cat) ? b.cat : "kitchen"), supplier_id: b.kind === "prep" ? null : (Number(b.supplier_id) || null), name_en: str(b.name_en, 80), name_th: str(b.name_th, 80), name_he: str(b.name_he, 80), sort: Number(b.sort) || 999 };
       if (!row.name_en && !row.name_he && !row.name_th) return json({ error: "empty" }, 400);
       if (!row.name_en) row.name_en = row.name_he || row.name_th;
       if (b.id) { const { sort: _s, ...upd } = row; await db.from("items").update(upd).eq("id", Number(b.id)); }

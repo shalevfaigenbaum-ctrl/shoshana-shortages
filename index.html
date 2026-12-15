@@ -74,14 +74,18 @@ const T = {
       tom:"งานพรุ่งนี้เช้า",tomPh:"เช่น เตรียมฮัมมัส 2 ถัง",note:"หมายเหตุ",notePh:"อื่นๆ ที่เจ้าของควรรู้",
       send:"ส่งรายงาน",sending:"กำลังส่ง…",sent:"ส่งแล้ว ขอบคุณ!",sentSub:"เจ้าของได้รับแจ้งแล้ว",again:"รายงานใหม่",
       empty:"ยังไม่ได้เลือกอะไร",fail:"ส่งไม่สำเร็จ ลองอีกครั้ง",needName:"กรุณาใส่ชื่อ",sel:n=>`เลือกแล้ว ${n} รายการ`,
-      kProd:"สินค้า",kPrep:"เตรียม",recipes:"📖 สูตร",cats:{veg:"ผัก",kitchen:"ของในครัว",pack:"อุปกรณ์ / บรรจุภัณฑ์"},net:"ไม่มีอินเทอร์เน็ต ลองอีกครั้ง"},
+      kProd:"สินค้า",kPrep:"เตรียม",recipes:"📖 สูตร",cats:{veg:"ผัก",kitchen:"ของในครัว",pack:"อุปกรณ์ / บรรจุภัณฑ์",drinks:"เครื่องดื่ม"},net:"ไม่มีอินเทอร์เน็ต ลองอีกครั้ง",
+      order:"🛒 สั่งของ",orderTitle:"สั่งของจากร้าน",orderHint:"ใส่จำนวน แล้วส่งให้ร้านทาง LINE หรือ WhatsApp",qty:"จำนวน",copy:"คัดลอก",copied:"คัดลอกแล้ว ✓",back:"← กลับ",
+      noOrder:"ยังไม่มีของที่ต้องสั่ง แตะของที่หมดหรือใกล้หมดก่อน"},
   en:{title:"Shortages & prep",pin:"Enter shop code",enter:"Enter",wrong:"Wrong code",name:"Your name",
       prod:"Products / stock",prep:"Preps",hint:"Tap once = out · twice = running low · 3 times = clear",
       out:"Out",low:"Low",other:"Other item not on the list",otherPh:"Type item name",add:"+ Add",
       tom:"Tomorrow morning to-do",tomPh:"e.g. make 2 buckets of hummus",note:"Note",notePh:"Anything else the owner should know",
       send:"Send report",sending:"Sending…",sent:"Sent. Thank you!",sentSub:"The owner has been notified",again:"New report",
       empty:"Nothing selected yet",fail:"Could not send, try again",needName:"Please enter your name",sel:n=>`${n} selected`,
-      kProd:"Product",kPrep:"Prep",recipes:"📖 Recipes",cats:{veg:"Vegetables",kitchen:"Kitchen items",pack:"Equipment / packaging"},net:"No internet, try again"}
+      kProd:"Product",kPrep:"Prep",recipes:"📖 Recipes",cats:{veg:"Vegetables",kitchen:"Kitchen items",pack:"Equipment / packaging",drinks:"Drinks"},net:"No internet, try again",
+      order:"🛒 Order",orderTitle:"Supplier orders",orderHint:"Add quantities, then send to the supplier on LINE or WhatsApp",qty:"Qty",copy:"Copy",copied:"Copied ✓",back:"← Back",
+      noOrder:"Nothing to order yet. Mark items as out or low first."}
 };
 const ls = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -96,8 +100,9 @@ const params = new URLSearchParams(location.search);
 
 /* ================= STAFF ================= */
 let lang = ls.get("lang") || "th";
-let items = [];
+let items = [], suppliers = [];
 let draft = JSON.parse(ls.get("draft")||"null") || {sel:{},custom:[],tom:[""],note:""};
+if(!draft.qty) draft.qty={};
 const saveDraft = () => ls.set("draft",JSON.stringify(draft));
 const t = () => T[lang];
 
@@ -124,7 +129,7 @@ function pinScreen(msg=""){
 async function start(){
   const pin = ls.get("pin");
   if(!pin) return pinScreen();
-  try{ items = (await call({action:"catalog",pin})).items; }
+  try{ const c = await call({action:"catalog",pin}); items = c.items; suppliers = c.suppliers||[]; }
   catch(e){ if(e.code=="pin"){ls.del("pin");return pinScreen(t().wrong)} app.innerHTML=header()+`<main><p class="err">${esc(t().net)}</p><button class="btn" onclick="location.reload()">↻</button></main>`; return;}
   form();
 }
@@ -139,12 +144,12 @@ function form(){
   app.innerHTML = header()+`<main>
   <label class="lbl">${esc(t().name)}</label><input id="name" value="${esc(ls.get("name")||"")}" autocomplete="name">
   <h2>${esc(t().prep)}</h2><p class="hint">${esc(t().hint)}</p><div class="grid">${preps.map(tile).join("")}</div>
-  ${["veg","kitchen","pack"].map(c=>{const a=prods.filter(i=>(i.cat||"kitchen")==c);return a.length?`<h2>${esc(t().cats[c])}</h2><p class="hint">${esc(t().hint)}</p><div class="grid">${a.map(tile).join("")}</div>`:""}).join("")}
+  ${["veg","kitchen","pack","drinks"].map(c=>{const a=prods.filter(i=>(i.cat||"kitchen")==c);return a.length?`<h2>${esc(t().cats[c])}</h2><p class="hint">${esc(t().hint)}</p><div class="grid">${a.map(tile).join("")}</div>`:""}).join("")}
   <h2>${esc(t().other)}</h2><div class="custom" id="custom"></div>
   <h2>${esc(t().tom)}</h2><div id="tom"></div>
   <h2>${esc(t().note)}</h2><textarea id="note" rows="3" placeholder="${esc(t().notePh)}">${esc(draft.note)}</textarea>
   <p class="err" id="err"></p></main>
-  <div class="bar"><span class="sum" id="sum"></span><button class="btn" id="send">${esc(t().send)}</button></div>`;
+  <div class="bar"><span class="sum" id="sum"></span>${suppliers.length?`<button class="btn ghost" id="ord" style="min-width:0">${esc(t().order)}</button>`:""}<button class="btn" id="send">${esc(t().send)}</button></div>`;
   bindLang(form);
   app.querySelectorAll(".it").forEach(b=>b.onclick=()=>{
     const id=b.dataset.id, s=draft.sel[id];
@@ -157,6 +162,34 @@ function form(){
   app.querySelector("#note").oninput=e=>{draft.note=e.target.value;saveDraft()};
   renderCustom(); renderTom(); sum();
   app.querySelector("#send").onclick=send;
+  const ob=app.querySelector("#ord"); if(ob) ob.onclick=()=>{draft.note=app.querySelector("#note").value;saveDraft();orderScreen()};
+}
+function orderMsg(sup,list){
+  const d=new Date().toLocaleDateString("th-TH",{timeZone:"Asia/Bangkok",day:"numeric",month:"numeric"});
+  return `🙏 ร้าน Shoshana ขอสั่งของ (${d})\n`+list.map(i=>{const q=(draft.qty[i.id]||"").trim();return `• ${i.name_th||i.name_en}${q?" "+q:""}`}).join("\n")+`\nขอบคุณ 🙏`;
+}
+function orderScreen(){
+  const groups=suppliers.map(s=>({s,list:items.filter(i=>i.supplier_id==s.id&&draft.sel[i.id])})).filter(g=>g.list.length);
+  const sn=s=>lang=="th"?(s.name_th||s.name_en):(s.name_en||s.name_th);
+  app.innerHTML=header()+`<main><button class="btn ghost" id="back">${esc(t().back)}</button>
+  <h2>${esc(t().orderTitle)}</h2><p class="hint">${esc(groups.length?t().orderHint:t().noOrder)}</p>
+  ${groups.map(g=>`<div class="box" data-s="${g.s.id}"><b style="font-size:17px">${esc(sn(g.s))}</b>
+    ${g.list.map(i=>{const [a,b]=nm(i);return `<div class="row" style="margin-top:8px"><span style="flex:1"><b style="font-weight:600">${esc(a)}</b>${b&&b!==a?` <small style="color:var(--mut)">${esc(b)}</small>`:""} <span class="dot" style="background:${draft.sel[i.id]=="out"?"var(--red)":"var(--amb)"}"></span></span><input class="q" data-id="${i.id}" value="${esc(draft.qty[i.id]||"")}" placeholder="${esc(t().qty)}" style="flex:0 0 110px"></div>`}).join("")}
+    <pre class="msg" style="white-space:pre-wrap;background:var(--g2);border-radius:10px;padding:10px;font:inherit;font-size:14px;margin:10px 0"></pre>
+    <div class="row"><button class="btn ghost cp" style="flex:1">${esc(t().copy)}</button><a class="btn ln" style="flex:1;text-align:center;text-decoration:none;background:#06c755;line-height:24px" target="_blank" rel="noopener">LINE</a><a class="btn wa" style="flex:1;text-align:center;text-decoration:none;background:#25d366;line-height:24px" target="_blank" rel="noopener">WhatsApp</a></div>
+  </div>`).join("")}</main>`;
+  bindLang(orderScreen);
+  app.querySelector("#back").onclick=()=>{form();scrollTo(0,0)};
+  groups.forEach(g=>{
+    const box=app.querySelector(`[data-s="${g.s.id}"]`);
+    const upd=()=>{const m=orderMsg(g.s,g.list);box.querySelector(".msg").textContent=m;const e=encodeURIComponent(m);
+      box.querySelector(".ln").href="https://line.me/R/share?text="+e;box.querySelector(".wa").href="https://wa.me/?text="+e;return m};
+    upd();
+    box.querySelectorAll(".q").forEach(q=>q.oninput=()=>{draft.qty[q.dataset.id]=q.value;saveDraft();upd()});
+    const cp=box.querySelector(".cp");
+    cp.onclick=async()=>{const m=upd();try{await navigator.clipboard.writeText(m)}catch(e){const ta=document.createElement("textarea");ta.value=m;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}cp.textContent=t().copied;setTimeout(()=>cp.textContent=t().copy,2000)};
+  });
+  scrollTo(0,0);
 }
 function sum(){ const n=count(); app.querySelector("#sum").textContent = n?t().sel(n):""; }
 function renderCustom(){
@@ -184,14 +217,14 @@ async function send(){
   const err=app.querySelector("#err"), btn=app.querySelector("#send");
   const name=app.querySelector("#name").value.trim();
   if(!name){err.textContent=t().needName;app.querySelector("#name").focus();return}
-  const lines=[...Object.entries(draft.sel).map(([id,status])=>({id:+id,status})),
+  const lines=[...Object.entries(draft.sel).map(([id,status])=>({id:+id,status,qty:draft.qty[id]||""})),
     ...draft.custom.filter(c=>c.text.trim()).map(c=>({text:c.text,kind:c.kind,status:c.status}))];
   const tom=draft.tom.map(s=>s.trim()).filter(Boolean);
   if(!lines.length&&!tom.length&&!draft.note.trim()){err.textContent=t().empty;return}
   btn.disabled=true;btn.textContent=t().sending;err.textContent="";
   try{
     await call({action:"submit",pin:ls.get("pin"),name,lang,lines,tomorrow:tom,note:draft.note});
-    draft={sel:{},custom:[],tom:[""],note:""};saveDraft();
+    draft={sel:{},custom:[],tom:[""],note:"",qty:{}};saveDraft();
     app.innerHTML=header()+`<main><div class="center"><div class="big">✅</div><h2>${esc(t().sent)}</h2><p class="hint">${esc(t().sentSub)}</p><button class="btn" id="again" style="width:100%">${esc(t().again)}</button></div></main>`;
     bindLang(form); app.querySelector("#again").onclick=form; scrollTo(0,0);
   }catch(e){ btn.disabled=false;btn.textContent=t().send; err.textContent=e.code=="pin"?t().wrong:t().fail; }
@@ -199,7 +232,7 @@ async function send(){
 
 /* ================= OWNER (Hebrew) ================= */
 let key = params.get("owner") || ls.get("okey");
-let otab = "open", oreports=[], oitems=[], oset={};
+let otab = "open", oreports=[], oitems=[], osup=[], oset={};
 function fmt(iso){return new Date(iso).toLocaleString("he-IL",{timeZone:"Asia/Bangkok",weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
 const lname = l => l.he||l.en||l.th;
 async function owner(){
@@ -210,7 +243,7 @@ async function owner(){
 }
 async function oload(){
   if(otab=="open"||otab=="all") oreports=(await call({action:"reports",key})).reports;
-  if(otab=="items") oitems=(await call({action:"items",key})).items;
+  if(otab=="items"){ const r=await call({action:"items",key}); oitems=r.items; osup=r.suppliers||[]; }
   if(otab=="set") oset=await call({action:"settings",key});
 }
 async function orender(){
@@ -255,15 +288,16 @@ function oAll(){
   bindHandled();
 }
 function oItems(){
-  const row=i=>`<tr data-id="${i.id||""}"><td><select class="k">${[["prep","הכנה"],["veg","ירקות"],["kitchen","מטבח"],["pack","אריזה"]].map(([v,l])=>`<option value="${v}" ${(i.kind=="prep"?"prep":(i.cat||"kitchen"))==v?"selected":""}>${l}</option>`).join("")}</select></td>
+  const row=i=>`<tr data-id="${i.id||""}"><td><select class="k">${[["prep","הכנה"],["veg","ירקות"],["kitchen","מטבח"],["pack","אריזה"],["drinks","שתייה"]].map(([v,l])=>`<option value="${v}" ${(i.kind=="prep"?"prep":(i.cat||"kitchen"))==v?"selected":""}>${l}</option>`).join("")}</select></td>
+  <td><select class="sp"><option value="">ללא ספק</option>${osup.map(s=>`<option value="${s.id}" ${i.supplier_id==s.id?"selected":""}>${esc(s.name_he)}</option>`).join("")}</select></td>
   <td><input class="he" value="${esc(i.name_he||"")}" placeholder="עברית"></td><td><input class="en" value="${esc(i.name_en||"")}" placeholder="English" dir="ltr"></td><td><input class="th" value="${esc(i.name_th||"")}" placeholder="ไทย" dir="ltr"></td>
   <td style="white-space:nowrap"><button class="btn" data-s style="min-height:36px;padding:6px 10px">שמור</button>${i.id?` <button class="btn x" data-d>🗑</button>`:""}</td></tr>`;
   const body=app.querySelector("#body");
-  body.innerHTML=`<p class="hint">העובדים רואים תאית או אנגלית, ואתה רואה עברית בהתראות.</p><div class="scroll" style="overflow-x:auto"><table><thead><tr><th>סוג</th><th>עברית</th><th>English</th><th>ไทย</th><th></th></tr></thead><tbody>
+  body.innerHTML=`<p class="hint">העובדים רואים תאית או אנגלית, ואתה רואה עברית בהתראות.</p><div class="scroll" style="overflow-x:auto"><table><thead><tr><th>סוג</th><th>ספק</th><th>עברית</th><th>English</th><th>ไทย</th><th></th></tr></thead><tbody>
   ${row({kind:"prep"})}${oitems.map(row).join("")}</tbody></table></div>`;
   body.querySelectorAll("tr[data-id]").forEach(tr=>{
     const g=c=>tr.querySelector("."+c).value;
-    const s=tr.querySelector("[data-s]"); s.onclick=async()=>{s.disabled=true;try{await call({action:"save_item",key,id:tr.dataset.id?+tr.dataset.id:null,kind:g("k")=="prep"?"prep":"product",cat:g("k"),name_he:g("he"),name_en:g("en"),name_th:g("th"),sort:0});orender()}catch(e){s.disabled=false;s.textContent="שגיאה"}};
+    const s=tr.querySelector("[data-s]"); s.onclick=async()=>{s.disabled=true;try{await call({action:"save_item",key,id:tr.dataset.id?+tr.dataset.id:null,kind:g("k")=="prep"?"prep":"product",cat:g("k"),supplier_id:g("sp")?+g("sp"):null,name_he:g("he"),name_en:g("en"),name_th:g("th"),sort:0});orender()}catch(e){s.disabled=false;s.textContent="שגיאה"}};
     const d=tr.querySelector("[data-d]"); if(d) d.onclick=async()=>{await call({action:"delete_item",key,id:+tr.dataset.id});orender()};
   });
 }
